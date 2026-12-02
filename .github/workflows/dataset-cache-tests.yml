@@ -1,0 +1,36 @@
+name: Dataset cache tests
+
+on:
+  pull_request:
+    paths:
+      - "course_content/tutorials/data/data.py"
+      - "course_content/tutorials/data/dataset_cache.py"
+      - "course_content/tutorials/05b_corgi_door.ipynb"
+      - "tests/test_dataset_cache.py"
+      - ".github/workflows/dataset-cache-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "course_content/tutorials/data/data.py"
+      - "course_content/tutorials/data/dataset_cache.py"
+      - "course_content/tutorials/05b_corgi_door.ipynb"
+      - "tests/test_dataset_cache.py"
+      - ".github/workflows/dataset-cache-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dataset-cache:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run dataset cache regression tests
+        run: python -m unittest discover -s tests -p "test_dataset_cache.py" -v
