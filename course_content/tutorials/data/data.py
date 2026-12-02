@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import kagglehub
-import os
-import shutil
 import torch
 import torch.nn as nn
 
@@ -12,6 +10,8 @@ import pandas as pd
 
 from datasets import load_dataset
 from pathlib import Path
+
+from .dataset_cache import ensure_dataset_available
 
 
 # Classes excluded from training — digits and letters requiring hand motion.
@@ -99,15 +99,13 @@ def download_asl_dataset(data_dir="data/asl_data", exclude=None):
     return result["train"], result["valid"]
 
 
-def download_kagglehub_dataset(dataset_name, source_folder, destination_folder):
-    folder = Path(destination_folder)
-    
-    if folder.is_dir():
-        print("Data already downloaded.")
-    else:
-        os.environ["KAGGLEHUB_CACHE"] = "./data"
-        path = kagglehub.dataset_download(dataset_name)
-        print(f"Success! Dataset downloaded and unzipped to: {destination_folder}")
-    
-        shutil.move(source_folder, destination_folder)
-        shutil.rmtree("data/datasets/")
+def download_kagglehub_dataset(dataset_name, source_subdirectory, destination_folder):
+    """Download one KaggleHub subdirectory without deleting the shared cache."""
+    folder = ensure_dataset_available(
+        dataset_name,
+        source_subdirectory,
+        destination_folder,
+        downloader=kagglehub.dataset_download,
+    )
+    print(f"Dataset ready at: {folder}")
+    return folder
